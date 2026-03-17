@@ -116,8 +116,37 @@ class DataLoader:
 
         self._calculate_hours_spent()
 
+    def _calculate_business_hours(self, start: datetime, end: datetime) -> float:
+        """Calculate business hours between two dates, excluding weekends.
+        
+        Args:
+            start: Start datetime
+            end: End datetime
+            
+        Returns:
+            Number of business hours (only Mon-Fri, 24h/day)
+        """
+        if start is None or end is None:
+            return 0
+        
+        total_hours = 0.0
+        current = start
+        
+        while current < end:
+            if current.weekday() < 5:
+                next_day = min(current + pd.Timedelta(days=1), end)
+                hours = (next_day - current).total_seconds() / 3600
+                total_hours += hours
+                current = next_day
+            else:
+                current = current + pd.Timedelta(days=1)
+        
+        return max(0, total_hours)
+
     def _calculate_hours_spent(self) -> None:
-        """Calculate hours spent from Close Date - Created On for tickets with 0 or missing hours_spent."""
+        """Calculate hours spent from Close Date - Created On for tickets with 0 or missing hours_spent.
+        Only counts business hours (Mon-Fri), excluding weekends.
+        """
         if "hours_spent" not in self.df.columns:
             return
 
@@ -127,17 +156,17 @@ class DataLoader:
         calculate_mask = mask & has_both_dates
         
         if calculate_mask.any():
-            hours_diff = (
-                self.df.loc[calculate_mask, "closed_at"] - 
-                self.df.loc[calculate_mask, "created_at"]
-            ).dt.total_seconds() / 3600
+            business_hours = []
+            for idx in self.df[calculate_mask].index:
+                start = self.df.loc[idx, "created_at"]
+                end = self.df.loc[idx, "closed_at"]
+                hours = self._calculate_business_hours(start, end)
+                business_hours.append(hours)
             
-            hours_diff = hours_diff.clip(lower=0)
-            
-            self.df.loc[calculate_mask, "hours_spent"] = hours_diff
+            self.df.loc[calculate_mask, "hours_spent"] = business_hours
             
             logger.info(
-                f"Calculated hours_spent for {calculate_mask.sum()} tickets "
+                f"Calculated business hours (excluding weekends) for {calculate_mask.sum()} tickets "
                 f"from Close Date - Created On"
             )
 
