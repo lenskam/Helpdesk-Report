@@ -1,0 +1,139 @@
+CATEGORIES;T�ches;SIGNATURES REQUISES
+AJUSTEMENT DE STOCK;Correction de stock syst�me;DACG, GM entit�, comptable de l'entit�, DAF de l'entit�, Controleur, Chef comptable
+BUDGET;importation budget dans le syst�me;DACG, GM entit�, comptable de l'entit�, DAF de l'entit�, Controleur, Chef comptable
+;validation des budgets;DACG, GM entit�, comptable de l'entit�, DAF de l'entit�, Controleur, Chef comptable
+;mise en brouillon des budgets;DACG, GM entit�, comptable de l'entit�, DAF de l'entit�, Controleur, Chef comptable
+;cl�ture des budgets;Ticket du key user
+;Modification budget;DACG, GM entit�, comptable de l'entit�, DAF de l'entit�, Controleur, Chef comptable
+;D�passement ligne budgetaires;DACG, GM entit�, comptable de l'entit�, DAF de l'entit�, Controleur, Chef comptable
+CAISSE;Fermeture des caisses;
+;Ouverture de caisse;DACG, GM entit�, comptable de l'entit�, DAF de l'entit�, Controleur, Chef comptable
+;Annuler le lettrage;DACG, GM entit�, comptable de l'entit�, DAF de l'entit�, Controleur, Chef comptable
+;Erreur de saisie dans les caisses;DACG, GM entit�, comptable de l'entit�, DAF de l'entit�, Controleur, Chef comptable
+;Probl�me Validation des caisses;
+;Probl�me suppression des lignes dans les caisses;
+;Probl�me de fermeture des caisses;
+;Annuler un bank transfert;DACG, GM entit�, comptable de l'entit�, DAF de l'entit�, Controleur, Chef comptable
+;Modification caisse;DACG, GM entit�, comptable de l'entit�, DAF de l'entit�, Controleur, Chef comptable
+MISE EN BROUILLON DES DOCUMENTS;Probl�me de lettrage dans les caisses;DACG, GM entit�, comptable de l'entit�, DAF de l'entit�, Controleur, Chef comptable
+;Mise en brouillon bon de commande;DACG, GM entit�, comptable de l'entit�, DAF de l'entit�, Controleur, Chef comptable
+;Mise en brouillon bon de commande d'achat;DACG, GM entit�, comptable de l'entit�, DAF de l'entit�, Controleur, Chef comptable
+;Mise en brouillon budget;DACG, GM entit�, comptable de l'entit�, DAF de l'entit�, Controleur, Chef comptable
+;Mise en brouillon facture;DACG, GM entit�, comptable de l'entit�, DAF de l'entit�, Controleur, Chef comptable
+;Mise en brouillon note de d�bit/cr�dit;Pas de validation pour le moment
+;Mise en brouillon r�l�v�;DACG, GM entit�, comptable de l'entit�, DAF de l'entit�, Controleur, Chef comptable
+;Mise en brouillon transfert de stock;DACG, GM entit�, comptable de l'entit�, DAF de l'entit�, Controleur, Chef comptable
+Cloture/ouverture d'exercie;Cloture d'un exercice;Chef comptable ou Comptable de l'entit�
+;Fermeture d'un exercice;Chef comptable ou Comptable de l'entit�
+;Cr�ation d'une p�riode;Comptable
+;Fermeture d'une p�riode;Chef comptable ou Comptable de l'entit�
+PROFIL UTILISATEUR;Cr�ation des profils;DACG, GM entit�, comptable de l'entit�, DAF de l'entit�, Controleur, Chef comptable
+;Activation des comptes;Ticket du key user
+;D�sactivation des comptes;Ticket du key user
+;Suspension des acc�s;Ticket du key user
+;R�initialisation des mots de passes;Ticket du key user
+;Probl�me de droits d'acc�s;Voir la fiche de profil
+;Attacher un compte � une (plusieurs) soci�t� (s);DACG, GM entit�, comptable de l'entit�, DAF de l'entit�, Controleur, Chef comptable
+;Rattacher un compte � une (plusieurs) Branche (s);DACG, GM entit�, comptable de l'entit�, DAF de l'entit�, Controleur, Chef comptable
+Cr�ation des journaux;Cr�ation des diff�rents journaux;DACG, GM entit�, comptable de l'entit�, DAF de l'entit�, Controleur, Chef comptable
+;Ajout des comptes dans les vouchers;Pas de validation pour le moment
+;Retirer compte d'un voucher;Pas de validation pour le moment
+;Cr�ation Voucher Type;Pas de validation pour le moment
+;Absence de s�quence sur un journal;
+;Ajout/Modification de journal comptable;DACG, GM entit�, comptable de l'entit�, DAF de l'entit�, Controleur, Chef comptable
+;Autoriser l'annulation des �critures dans le journal;DACG, GM entit�, comptable de l'entit�, DAF de l'entit�, Controleur, Chef comptable
+;Mise � jour journal (corriger les noms);DACG, GM entit�, comptable de l'entit�, DAF de l'entit�, Controleur, Chef comptable
+CREATION DES ARTICLES;Cr�ation des articles;
+;Mise � jour des taxes sur l'article;
+;Mis � jour des comptes sur un article;
+;Activation du contr�le budgetaire sur l'article;DACG, GM entit�, comptable de l'entit�, DAF de l'entit�, Controleur, Chef comptable
+;archivage des articles;DACG, GM entit�, comptable de l'entit�, DAF de l'entit�, Controleur, Chef comptable
+;modification des comptes sur l'articles;
+;ajout des comptes sur les articles;
+;Mise � jour co�t de revient;DACG, GM entit�, comptable de l'entit�, DAF de l'entit�, Controleur, Chef comptable
+RETOUR SYST�ME;Retour fournisseur;DACG, GM entit�, comptable de l'entit�, DAF de l'entit�, Controleur, Chef comptable
+;Retour client;DACG, GM entit�, comptable de l'entit�, DAF de l'entit�, Controleur, Chef comptable
+Gestion des branches;Cr�er une branche;DACG, GM entit�, comptable de l'entit�, DAF de l'entit�, Controleur, Chef comptable
+;Renommer une branche;DACG, GM entit�, comptable de l'entit�, DAF de l'entit�, Controleur, Chef comptable
+;Fusionner les branches;DACG, GM entit�, comptable de l'entit�, DAF de l'entit�, Controleur, Chef comptable
+Mise � jour des branches sur une �criture;Correction des branches sur les pi�ces comptables;Pas de validation pour le moment
+;Changement de branche sur �critures comptable;Pas de validation pour le moment
+CREATION DES EMPLACEMENTS/Entrep�t;Cr�ation/Modification emplacement;DACG, GM entit�, comptable de l'entit�, DAF de l'entit�, Controleur, Chef comptable
+;Cr�ation/Modification entrepot;DACG, GM entit�, comptable de l'entit�, DAF de l'entit�, Controleur, Chef comptable
+GESTIONS DES PROMOTIONS;Mise � jour des promotions;DACG, GM entit�, comptable de l'entit�, DAF de l'entit�, Controleur, Chef comptable
+;Cr�ations des promotions;DACG, GM entit�, comptable de l'entit�, DAF de l'entit�, Controleur, Chef comptable
+;Archivage des promotions;DACG, GM entit�, comptable de l'entit�, DAF de l'entit�, Controleur, Chef comptable
+BUG ERP;Bug modification de la liste de prix sur un devis;Proc�dure de suivi de bug
+;Probl�me d'arrondi ERP;Proc�dure de suivi de bug
+;Autres Anormalie syst�mes;Proc�dure de suivi de bug
+;Probl�me suppression lors de la sauvegarde de devis;
+;Probl�me d'acc�s � un rapport;DACG, GM entit�, comptable de l'entit�, DAF de l'entit�, Controleur, Chef comptable
+FIXATION DES LIMITES DE CREDIT;Mise � jour des limites de cr�dits;DACG, GM entit�, comptable de l'entit�, DAF de l'entit�, Controleur, Chef comptable
+;Ajout d'une condition de r�glement;DACG, GM entit�, comptable de l'entit�, DAF de l'entit�, Controleur, Chef comptable
+;Ajouter  des conditions de r�glements;
+;ajout des limites de cr�dits;DACG, GM entit�, comptable de l'entit�, DAF de l'entit�, Controleur, Chef comptable
+;D�sactivation des limites de cr�dit;DACG, GM entit�, comptable de l'entit�, DAF de l'entit�, Controleur, Chef comptable
+;Activation des limites de cr�dits;DACG, GM entit�, comptable de l'entit�, DAF de l'entit�, Controleur, Chef comptable
+GESTIONS DES TRANSFERTS DE STOCK;Probl�me li� au tranfert de stock pour une requ�te inter-service;
+;Probl�me de branche lors des transfert;Voir la fiche de profil et v�rification des branches sur les emplacments de transit
+;Emplacement de transit d�sactiv�;
+;Branche sur les emplacements de transit;
+;probl�me des lots sur les tranferts;
+ACCES A L'ERP;Probl�me de connexion � l'erp;
+;Mot de passe oubli�;Mail de l'utilisateur
+;Probl�me d'internet;
+;Probl�me cache navigateur;
+PIECES COMPTABLES;Modifier un partenaire sur une pi�ce;Pas de validation pour le moment
+;mise en brouillon des pi�ces;DACG, GM entit�, comptable de l'entit�, DAF de l'entit�, Controleur, Chef comptable
+;Probl�me de lettrage;Voir la fiche de profil
+;probl�me de delletrage;Voir la fiche de profil
+RAPPORTS;Absence des menus des diff�rents rapports;Voir la fiche de profil
+;non acc�s aux rapports;
+;probl�me d'extraction des rapports;
+;Bug lors du tirage des rapports d'audit;
+;probl�me d'impression des rapports;
+CHANGE REQUEST;Change Request(requ�te de changement);DAF de l'entit�, GM de l'entit�
+;requ�te de changement pour une nouvelle fonctionnalit�;DAF de l'entit�, GM de l'entit�
+GESTION DES LISTES DE PRIX;cr�ation des listes de prix;DACG, GM entit�, comptable de l'entit�, DAF de l'entit�, Controleur, Chef comptable
+;Modification des listes de prix;DACG, GM entit�, comptable de l'entit�, DAF de l'entit�, Controleur, Chef comptable
+;Ajout des produits dans les listes de prix;DACG, GM entit�, comptable de l'entit�, DAF de l'entit�, Controleur, Chef comptable
+;Mise � jour des prix dans listes de prix;DACG, GM entit�, comptable de l'entit�, DAF de l'entit�, Controleur, Chef comptable
+PLAN COMPTABLE;importation du plan comptable;DACG, GM entit�, comptable de l'entit�, DAF de l'entit�, Controleur, Chef comptable
+;Cr�ation des comptes;DACG, GM entit�, comptable de l'entit�, DAF de l'entit�, Controleur, Chef comptable
+;modification des comptes;DACG, GM entit�, comptable de l'entit�, DAF de l'entit�, Controleur, Chef comptable
+;probl�me de consultaton du plan comptable;Voir la fiche de profil
+;Cr�ation d'un compte analytique;
+;Cr�ation d'un poste budg�taire;
+;Probl�me du tirage du grand livre � partir du plan comptable;
+COUTS SYSTEMES;Importation des co�ts dans le syst�me;DACG, GM entit�, comptable de l'entit�, DAF de l'entit�, Controleur, Chef comptable
+;Mise � jour des co�ts dans le syst�me;DACG, GM entit�, comptable de l'entit�, DAF de l'entit�, Controleur, Chef comptable
+DEVIS;Probl�me sauvegarde des devis;
+;Probl�me cr�ation des devis;
+;Probl�me consultation;Voir la fiche de profil
+;;
+;;
+;;
+;;
+;;
+;;
+;;
+;;
+;;
+;;
+;;
+;;
+;;
+;;
+;;
+;;
+;;
+;;
+;;
+;;
+;;
+;;
+;;
+;;
+;;
+;;
+;;

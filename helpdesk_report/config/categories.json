@@ -1,59 +1,143 @@
 {
-    "description": "Category extraction patterns for ticket subjects",
+    "description": "Category extraction patterns for ticket subjects based on CATEGORISATION_TICKETS.csv",
     "categories": [
         {
-            "id": "database",
-            "name": "Database",
-            "keywords": ["BD", "DATABASE", "SQL", "DB"],
+            "id": "acces_erp",
+            "name": "ACCES A L'ERP",
+            "keywords": ["ACCES A L'ERP", "CONNEXION", "MOT DE PASSE", "PASSWORD", "INTERNET", "CACHE", "NAVIGATEUR"],
             "priority": 10
         },
         {
-            "id": "password_reset",
-            "name": "Password Reset",
-            "keywords": ["MOT DE PASSE", "PASSWORD", "REINITIALISATION", "LOGIN"],
+            "id": "ajustement_stock",
+            "name": "AJUSTEMENT DE STOCK",
+            "keywords": ["AJUSTEMENT DE STOCK", "CORRECTION DE STOCK", "STOCK"],
             "priority": 20
         },
         {
-            "id": "access_rights",
-            "name": "Access Rights",
-            "keywords": ["ACCES", "ACCESS", "DROIT", "PERMISSION", "PROFIL"],
-            "priority": 15
-        },
-        {
-            "id": "error_issue",
-            "name": "Error/Issue",
-            "keywords": ["ERREUR", "ERROR", "IMPOSSIBLE", "ECHEC", "PROBLEME", "BUG"],
+            "id": "budget",
+            "name": "BUDGET",
+            "keywords": ["BUDGET", "VALIDATION BUDGETAIRE", "BUDGETAIRE", "DEPASSEMENT", "LIGNE BUDGETAIRE"],
             "priority": 25
         },
         {
-            "id": "profile_update",
-            "name": "Profile Update",
-            "keywords": ["MISE A JOUR", "MODIFICATION", "UPDATE", "MODIFY", "CHANGE"],
-            "priority": 12
+            "id": "bug_erp",
+            "name": "BUG ERP",
+            "keywords": ["BUG", "ANOMALIE", "PROBLEME SAUVEGARDE", "PROBLEME SUPPRESSION", "ARRONDI"],
+            "priority": 30
         },
         {
-            "id": "creation",
-            "name": "Creation",
-            "keywords": ["CREATION", "CREER", "NEW", "NOUVEAU", "AJOUT"],
-            "priority": 18
+            "id": "caisse",
+            "name": "CAISSE",
+            "keywords": ["CAISSE", "FERMETURE CAISSE", "OUVERTURE CAISSE", "LETTRAGE", "BANQUE", "TRANSFERT"],
+            "priority": 35
         },
         {
-            "id": "invoice",
-            "name": "Invoice/Billing",
-            "keywords": ["FACTURE", "FACTURATION", "INVOICE", "CDN", "PO", "BC"],
-            "priority": 22
+            "id": "change_request",
+            "name": "CHANGE REQUEST",
+            "keywords": ["CHANGE REQUEST", "REQUEST DE CHANGEMENT", "NOUVELLE FONCTIONNALITE"],
+            "priority": 40
         },
         {
-            "id": "report",
-            "name": "Report/Statement",
-            "keywords": ["ETAT", "RAPPORT", "REPORT", "EXTRACTION", "GRAND LIVRE", "BALANCE"],
-            "priority": 14
+            "id": "cout_systeme",
+            "name": "COUTS SYSTEMES",
+            "keywords": ["COUT SYSTEME", "COUT DE REVIENT", "COUTS"],
+            "priority": 45
         },
         {
-            "id": "article",
-            "name": "Article Management",
-            "keywords": ["ARTICLE", "PRODUIT", "ARTICLE"],
-            "priority": 16
+            "id": "creation_articles",
+            "name": "CREATION DES ARTICLES",
+            "keywords": ["CREATION DES ARTICLES", "ARTICLE", "PRODUIT", "TAXES", "COMPTE ARTICLE", "ARCHIVAGE ARTICLE"],
+            "priority": 50
+        },
+        {
+            "id": "creation_emplacements",
+            "name": "CREATION DES EMPLACEMENTS",
+            "keywords": ["EMPLACEMENT", "ENTREPOT", "ENTREPROT"],
+            "priority": 55
+        },
+        {
+            "id": "cloture_exercice",
+            "name": "Cloture/Ouverture Exercice",
+            "keywords": ["CLOTURE", "OUVERTURE", "EXERCICE", "PERIODE"],
+            "priority": 60
+        },
+        {
+            "id": "creation_journaux",
+            "name": "Creation des journaux",
+            "keywords": ["JOURNAL", "VOUCHER", "SEQUENCE", "COMPTE JOURNAL", "ECRITURE"],
+            "priority": 65
+        },
+        {
+            "id": "devis",
+            "name": "DEVIS",
+            "keywords": ["DEVIS", "SAUVEGARDE DEVIS", "CONSULTATION DEVIS"],
+            "priority": 70
+        },
+        {
+            "id": "fixation_limite_credit",
+            "name": "FIXATION DES LIMITES DE CREDIT",
+            "keywords": ["LIMITE DE CREDIT", "CREDIT", "CONDITION REGLEMENT", "REGLEMENT"],
+            "priority": 75
+        },
+        {
+            "id": "gestion_liste_prix",
+            "name": "GESTION DES LISTES DE PRIX",
+            "keywords": ["LISTE DE PRIX", "PRIX", "MISE A JOUR PRIX", "TARIF"],
+            "priority": 80
+        },
+        {
+            "id": "gestion_promotions",
+            "name": "GESTIONS DES PROMOTIONS",
+            "keywords": ["PROMOTION", "PROMO"],
+            "priority": 85
+        },
+        {
+            "id": "gestion_transfert_stock",
+            "name": "GESTIONS DES TRANSFERTS DE STOCK",
+            "keywords": ["TRANSFERT DE STOCK", "TRANSFERT STOCK", "LOTS", "BRANCHE TRANSFERT"],
+            "priority": 90
+        },
+        {
+            "id": "gestion_branches",
+            "name": "Gestion des branches",
+            "keywords": ["BRANCHE", "FUSIONNER BRANCHE", "CREER BRANCHE", "RENOMMER BRANCHE"],
+            "priority": 95
+        },
+        {
+            "id": "mise_broulliion",
+            "name": "MISE EN BROUILLON DES DOCUMENTS",
+            "keywords": ["MISE EN BROUILLON", "BROUILLON", "FACTURE", "BON DE COMMANDE", "BC", "CDN", "RELEVE", "TRANSFERT DE STOCK"],
+            "priority": 100
+        },
+        {
+            "id": "pieces_comptables",
+            "name": "PIECES COMPTABLES",
+            "keywords": ["PIECE COMPTABLE", "PARTENAIRE", "LETTRAGE", "DELTRAGE"],
+            "priority": 105
+        },
+        {
+            "id": "plan_comptable",
+            "name": "PLAN COMPTABLE",
+            "keywords": ["PLAN COMPTABLE", "COMPTE ANALYTIQUE", "POSTE BUDGETAIRE", "GRAND LIVRE"],
+            "priority": 110
+        },
+        {
+            "id": "profil_utilisateur",
+            "name": "PROFIL UTILISATEUR",
+            "keywords": ["PROFIL", "UTILISATEUR", "COMPTE", "ACCES", "DROIT", "MOT DE PASSE", "REINITIALISATION", "SUSPENSION", "ACTIVATION", "DESACTIVATION", "BRANCHE", "SOCIETE"],
+            "priority": 115
+        },
+        {
+            "id": "rapports",
+            "name": "RAPPORTS",
+            "keywords": ["RAPPORT", "EXTRACTION", "IMPRESSION", "MENU", "AUDIT"],
+            "priority": 120
+        },
+        {
+            "id": "retour_systeme",
+            "name": "RETOUR SYSTEME",
+            "keywords": ["RETOUR FOURNISSEUR", "RETOUR CLIENT", "RETOUR SYSTEME"],
+            "priority": 125
         },
         {
             "id": "other",
@@ -62,13 +146,5 @@
             "priority": 1
         }
     ],
-    "action_types": [
-        {"pattern": "CREATION|CREER|NEW", "name": "Creation"},
-        {"pattern": "MODIFICATION|MODIFY|CHANGE|MISE A JOUR|UPDATE", "name": "Modification"},
-        {"pattern": "SUPPRESSION|DELETE|REMOVE", "name": "Deletion"},
-        {"pattern": "CONSULTATION|VIEW|READ", "name": "Consultation"},
-        {"pattern": "REINITIALISATION|RESET", "name": "Reset"},
-        {"pattern": "VALIDATION|APPROVE", "name": "Validation"}
-    ],
-    "notes": "Categories are matched by keywords in ticket subject. Priority determines matching order."
+    "notes": "Categories extracted from CATEGORISATION_TICKETS.csv. Priority determines matching order - higher priority categories are checked first."
 }
