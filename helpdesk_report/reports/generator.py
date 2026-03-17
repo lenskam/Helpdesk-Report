@@ -7,6 +7,7 @@ from typing import Any, Dict, List, Optional, Union
 
 import matplotlib
 import matplotlib.pyplot as plt
+import pandas as pd
 from matplotlib.backends.backend_agg import FigureCanvasAgg as FigureCanvas
 
 matplotlib.use("Agg")
@@ -613,7 +614,9 @@ class PDFReportGenerator:
         self.elements.append(PageBreak())
 
     def _build_ticket_status_section(self):
-        """Build ticket status section."""
+        """Build ticket status section with pending analysis and overdue tickets list."""
+        from datetime import datetime
+        
         self.elements.append(
             Paragraph("IT Helpdesk: Ticket Status", self.theme.styles["SectionHeading"])
         )
@@ -652,7 +655,139 @@ class PDFReportGenerator:
         )
         self.elements.append(table)
 
+        self.elements.append(Spacer(1, 0.3 * inch))
+
+        self._build_pending_status_section(df)
+
+        self.elements.append(Spacer(1, 0.3 * inch))
+
+        self._build_overdue_tickets_table(df)
+
         self.elements.append(PageBreak())
+
+    def _build_pending_status_section(self, df):
+        """Build pending ticket status by age categories."""
+        from datetime import timedelta
+        
+        self.elements.append(
+            Paragraph("Ticket Pending Status", self.theme.styles["SubHeading"])
+        )
+
+        now = datetime.now()
+        
+        open_tickets = df[df["state"] != "Closed"].copy()
+        
+        if len(open_tickets) == 0:
+            self.elements.append(
+                Paragraph("No open tickets", self.theme.styles["Normal"])
+            )
+            return
+        
+        open_tickets["days_open"] = (now - open_tickets["created_at"]).dt.total_seconds() / 86400
+        
+        less_2_days = len(open_tickets[open_tickets["days_open"] < 2])
+        between_2_5 = len(open_tickets[(open_tickets["days_open"] >= 2) & (open_tickets["days_open"] <= 5)])
+        more_5_days = len(open_tickets[open_tickets["days_open"] > 5])
+        
+        total_open = len(open_tickets)
+        
+        less_2_pct = (less_2_days / total_open * 100) if total_open > 0 else 0
+        between_2_5_pct = (between_2_5 / total_open * 100) if total_open > 0 else 0
+        more_5_pct = (more_5_days / total_open * 100) if total_open > 0 else 0
+
+        pending_data = [
+            ["Category", "Count", "Percentage"],
+            [f"< 2 days", less_2_days, f"{less_2_pct:.1f}%"],
+            ["2 - 5 days", between_2_5, f"{between_2_5_pct:.1f}%"],
+            ["> 5 days", more_5_days, f"{more_5_pct:.1f}%"],
+        ]
+
+        table = Table(pending_data, colWidths=[2 * inch, 1.5 * inch, 1.5 * inch])
+        table.setStyle(
+            TableStyle(
+                [
+                    ("BACKGROUND", (0, 0), (-1, 0), self.theme.get_color("secondary_color")),
+                    ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
+                    ("ALIGN", (0, 0), (-1, -1), "CENTER"),
+                    ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                    ("GRID", (0, 0), (-1, -1), 1, colors.grey),
+                    ("BACKGROUND", (0, 1), (-1, -1), colors.white),
+                ]
+            )
+        )
+        self.elements.append(table)
+
+    def _extract_client_from_description(self, description: str) -> str:
+        """Extract client name from description text."""
+        if not description:
+            return ""
+        
+        description_upper = str(description).upper()
+        client_names = [c["code"].upper() for c in self.clients]
+        
+        for client in client_names:
+            if client in description_upper:
+                return client
+        
+        for client in client_names:
+            if f"BD {client}" in description_upper or f"{client} " in description_upper:
+                return client
+        
+        return "N/A"
+
+    def _build_overdue_tickets_table(self, df):
+        """Build table of open tickets assigned to someone and more than 2 days old."""
+        from datetime import timedelta
+        
+        self.elements.append(
+            Paragraph("Open Tickets > 2 Days (Assigned)", self.theme.styles["SubHeading"])
+        )
+
+        now = datetime.now()
+        
+        open_tickets = df[df["state"] != "Closed"].copy()
+        
+        open_tickets["days_open"] = (now - open_tickets["created_at"]).dt.total_seconds() / 86400
+        
+        assigned_tickets = open_tickets[
+            (open_tickets["assignee"].notna()) & 
+            (open_tickets["assignee"] != "") &
+            (open_tickets["days_open"] > 2)
+        ]
+        
+        if len(assigned_tickets) == 0:
+            self.elements.append(
+                Paragraph("No assigned tickets older than 2 days", self.theme.styles["Normal"])
+            )
+            return
+        
+        assigned_tickets = assigned_tickets.sort_values("days_open", ascending=False)
+        
+        table_data = [["Ticket #", "Created On", "Assigned To", "Client"]]
+        
+        for _, row in assigned_tickets.iterrows():
+            ticket_num = str(row.get("ticket_number", "N/A"))[:15]
+            created_on = row["created_at"].strftime("%Y-%m-%d") if pd.notna(row["created_at"]) else "N/A"
+            assignee = str(row.get("assignee", "N/A"))[:20]
+            client = self._extract_client_from_description(row.get("description", ""))
+            
+            table_data.append([ticket_num, created_on, assignee, client])
+        
+        table = Table(table_data, colWidths=[1.2 * inch, 1.2 * inch, 2 * inch, 1.2 * inch])
+        table.setStyle(
+            TableStyle(
+                [
+                    ("BACKGROUND", (0, 0), (-1, 0), self.theme.get_color("danger_color")),
+                    ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
+                    ("ALIGN", (0, 0), (-1, -1), "CENTER"),
+                    ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                    ("FONTSIZE", (0, 0), (-1, -1), 8),
+                    ("GRID", (0, 0), (-1, -1), 1, colors.grey),
+                    ("BACKGROUND", (0, 1), (-1, -1), colors.white),
+                ]
+            )
+        )
+        self.elements.append(table)
 
     def _build_agent_performance_section(self):
         """Build agent performance section."""
