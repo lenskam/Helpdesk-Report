@@ -1,0 +1,21 @@
+{
+    "description": "Client list for ticket client extraction",
+    "clients": [
+        {"code": "ATG", "name": "ATG", "full_name": "ATG"},
+        {"code": "BOSCAM", "name": "BOSCAM", "full_name": "BOSCAM"},
+        {"code": "AFKOT", "name": "AFKOT", "full_name": "AFKOT"},
+        {"code": "CTC", "name": "CTC", "full_name": "CTC"},
+        {"code": "ADISCO", "name": "ADISCO", "full_name": "ADISCO"},
+        {"code": "EXYZTE", "name": "EXYZTE", "full_name": "EXYZTE"},
+        {"code": "FEMAI-EXPORT", "name": "FEMAI-EXPORT", "full_name": "FEMAI-EXPORT"},
+        {"code": "VEGA", "name": "VEGA", "full_name": "VEGA"},
+        {"code": "VAM", "name": "VAM", "full_name": "VAM"},
+        {"code": "VAPES", "name": "VAPES", "full_name": "VAPES"}
+    ],
+    "patterns": [
+        "BD {client}",
+        "{client}",
+        "BD {client}"
+    ],
+    "notes": "Update client list as needed. Patterns define how client names appear in ticket descriptions."
+}

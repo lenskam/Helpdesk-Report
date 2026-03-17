@@ -1,0 +1,22 @@
+{
+    "description": "Operational costs configuration for KPI calculations",
+    "currency": "XAF",
+    "currency_symbol": "FCFA",
+    "period": "monthly",
+    "costs": {
+        "staff_salaries": 5000000,
+        "software_licenses": 500000,
+        "infrastructure": 300000,
+        "training": 100000,
+        "telecommunications": 150000,
+        "miscellaneous": 50000
+    },
+    "total_operational_cost": 6100000,
+    "benefits": {
+        "productivity_gains": 2000000,
+        "reduced_downtime": 1500000,
+        "employee_retention_value": 1000000
+    },
+    "total_benefits": 4500000,
+    "notes": "Update these values based on actual operational data"
+}

@@ -1,0 +1,770 @@
+"""PDF report generator using ReportLab."""
+import io
+import logging
+from datetime import datetime
+from pathlib import Path
+from typing import Any, Dict, List, Optional, Union
+
+import matplotlib
+import matplotlib.pyplot as plt
+from matplotlib.backends.backend_agg import FigureCanvasAgg as FigureCanvas
+
+matplotlib.use("Agg")
+from reportlab.lib import colors
+from reportlab.lib.pagesizes import A4, letter
+from reportlab.lib.styles import (
+    ParagraphStyle,
+    getSampleStyleSheet,
+)
+from reportlab.lib.units import inch
+from reportlab.platypus import (
+    SimpleDocTemplate,
+    Table,
+    TableStyle,
+    Paragraph,
+    Spacer,
+    Image,
+    PageBreak,
+    Flowable,
+)
+from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT
+
+logger = logging.getLogger(__name__)
+
+
+class ReportTheme:
+    """Theme configuration for the PDF report."""
+
+    def __init__(self, style: Dict[str, Any], branding: Dict[str, Any]):
+        """Initialize theme with style and branding.
+
+        Args:
+            style: Style configuration
+            branding: Branding configuration
+        """
+        self.style = style
+        self.branding = branding
+        self.styles = getSampleStyleSheet()
+
+        self._setup_custom_styles()
+
+    def _setup_custom_styles(self):
+        """Set up custom paragraph styles."""
+        self.styles.add(
+            ParagraphStyle(
+                name="ReportTitle",
+                parent=self.styles["Title"],
+                fontSize=self.style.get("title_font_size", 24),
+                textColor=colors.HexColor(self.style.get("primary_color", "#1E3A5F")),
+                spaceAfter=20,
+                alignment=TA_CENTER,
+            )
+        )
+
+        self.styles.add(
+            ParagraphStyle(
+                name="SectionHeading",
+                parent=self.styles["Heading1"],
+                fontSize=self.style.get("heading_font_size", 16),
+                textColor=colors.HexColor(self.style.get("primary_color", "#1E3A5F")),
+                spaceAfter=10,
+                spaceBefore=15,
+            )
+        )
+
+        self.styles.add(
+            ParagraphStyle(
+                name="SubHeading",
+                parent=self.styles["Heading2"],
+                fontSize=self.style.get("subheading_font_size", 14),
+                textColor=colors.HexColor(self.style.get("secondary_color", "#4A90A4")),
+                spaceAfter=8,
+                spaceBefore=10,
+            )
+        )
+
+    def get_color(self, color_name: str) -> colors.Color:
+        """Get a color from the style."""
+        hex_color = self.style.get(color_name, "#000000")
+        return colors.HexColor(hex_color)
+
+    def get_font(self, font_type: str = "normal") -> str:
+        """Get a font family."""
+        fonts = {
+            "normal": self.style.get("font_family", "Helvetica"),
+            "bold": self.style.get("font_family_bold", "Helvetica-Bold"),
+            "italic": self.style.get("font_family_italic", "Helvetica-Oblique"),
+        }
+        return fonts.get(font_type, "Helvetica")
+
+
+class ChartGenerator:
+    """Generate charts for the PDF report."""
+
+    def __init__(self, theme: ReportTheme):
+        """Initialize chart generator.
+
+        Args:
+            theme: Report theme
+        """
+        self.theme = theme
+        self.chart_colors = self.theme.style.get(
+            "chart_colors", ["#1E3A5F", "#4A90A4", "#F5A623"]
+        )
+
+    def create_bar_chart(
+        self,
+        data: Dict[str, float],
+        title: str,
+        xlabel: str = "",
+        ylabel: str = "",
+        width: float = 6,
+        height: float = 3.5,
+    ) -> Image:
+        """Create a bar chart.
+
+        Args:
+            data: Dictionary of labels to values
+            title: Chart title
+            xlabel: X-axis label
+            ylabel: Y-axis label
+            width: Chart width in inches
+            height: Chart height in inches
+
+        Returns:
+            ReportLab Image object
+        """
+        fig, ax = plt.subplots(figsize=(width, height), dpi=100)
+
+        labels = list(data.keys())
+        values = list(data.values())
+
+        bars = ax.bar(range(len(labels)), values, color=self.chart_colors[: len(labels)])
+
+        ax.set_xticks(range(len(labels)))
+        ax.set_xticklabels(labels, rotation=45, ha="right", fontsize=8)
+        ax.set_title(title, fontsize=10, fontweight="bold", pad=10)
+        if xlabel:
+            ax.set_xlabel(xlabel, fontsize=8)
+        if ylabel:
+            ax.set_ylabel(ylabel, fontsize=8)
+        ax.grid(axis="y", alpha=0.3)
+        ax.spines["top"].set_visible(False)
+        ax.spines["right"].set_visible(False)
+
+        plt.tight_layout()
+
+        img = self._fig_to_image(fig, width)
+        plt.close(fig)
+        return img
+
+    def create_grouped_bar_chart(
+        self,
+        data: Dict[str, Dict[str, float]],
+        title: str,
+        width: float = 6,
+        height: float = 3.5,
+    ) -> Image:
+        """Create a grouped bar chart.
+
+        Args:
+            data: Dictionary of categories to series data
+            title: Chart title
+            width: Chart width in inches
+            height: Chart height in inches
+
+        Returns:
+            ReportLab Image object
+        """
+        fig, ax = plt.subplots(figsize=(width, height), dpi=100)
+
+        categories = list(data.keys())
+        if not categories:
+            return self._empty_chart(title, width, height)
+
+        series_names = set()
+        for cat_data in data.values():
+            series_names.update(cat_data.keys())
+        series_names = sorted(series_names)
+
+        x = range(len(categories))
+        num_series = len(series_names)
+        bar_width = 0.8 / num_series
+
+        for i, series in enumerate(series_names):
+            values = [data.get(cat, {}).get(series, 0) for cat in categories]
+            offset = (i - num_series / 2 + 0.5) * bar_width
+            ax.bar([xi + offset for xi in x], values, bar_width, label=series)
+
+        ax.set_xticks(x)
+        ax.set_xticklabels(categories, rotation=45, ha="right", fontsize=8)
+        ax.set_title(title, fontsize=10, fontweight="bold", pad=10)
+        ax.legend(fontsize=7, loc="upper right")
+        ax.grid(axis="y", alpha=0.3)
+        ax.spines["top"].set_visible(False)
+        ax.spines["right"].set_visible(False)
+
+        plt.tight_layout()
+
+        img = self._fig_to_image(fig, width)
+        plt.close(fig)
+        return img
+
+    def create_line_chart(
+        self,
+        data: Dict[str, float],
+        title: str,
+        xlabel: str = "",
+        ylabel: str = "",
+        width: float = 6,
+        height: float = 3.5,
+    ) -> Image:
+        """Create a line chart.
+
+        Args:
+            data: Dictionary of labels to values
+            title: Chart title
+            xlabel: X-axis label
+            ylabel: Y-axis label
+            width: Chart width in inches
+            height: Chart height in inches
+
+        Returns:
+            ReportLab Image object
+        """
+        fig, ax = plt.subplots(figsize=(width, height), dpi=100)
+
+        labels = list(data.keys())
+        values = list(data.values())
+
+        ax.plot(range(len(labels)), values, marker="o", color=self.chart_colors[0], linewidth=2)
+        ax.fill_between(range(len(labels)), values, alpha=0.2, color=self.chart_colors[0])
+
+        ax.set_xticks(range(len(labels)))
+        ax.set_xticklabels(labels, rotation=45, ha="right", fontsize=8)
+        ax.set_title(title, fontsize=10, fontweight="bold", pad=10)
+        if xlabel:
+            ax.set_xlabel(xlabel, fontsize=8)
+        if ylabel:
+            ax.set_ylabel(ylabel, fontsize=8)
+        ax.grid(alpha=0.3)
+        ax.spines["top"].set_visible(False)
+        ax.spines["right"].set_visible(False)
+
+        plt.tight_layout()
+
+        img = self._fig_to_image(fig, width)
+        plt.close(fig)
+        return img
+
+    def create_pie_chart(
+        self,
+        data: Dict[str, float],
+        title: str,
+        width: float = 4,
+        height: float = 3.5,
+    ) -> Image:
+        """Create a pie chart.
+
+        Args:
+            data: Dictionary of labels to values
+            title: Chart title
+            width: Chart width in inches
+            height: Chart height in inches
+
+        Returns:
+            ReportLab Image object
+        """
+        fig, ax = plt.subplots(figsize=(width, height), dpi=100)
+
+        labels = list(data.keys())
+        values = list(data.values())
+
+        if not values:
+            return self._empty_chart(title, width, height)
+
+        colors_list = self.chart_colors[: len(values)]
+        wedges, texts, autotexts = ax.pie(
+            values,
+            labels=labels,
+            autopct="%1.1f%%",
+            colors=colors_list,
+            startangle=90,
+            textprops={"fontsize": 7},
+        )
+
+        for autotext in autotexts:
+            autotext.set_color("white")
+            autotext.set_fontsize(7)
+            autotext.set_fontweight("bold")
+
+        ax.set_title(title, fontsize=10, fontweight="bold", pad=10)
+
+        plt.tight_layout()
+
+        img = self._fig_to_image(fig, width)
+        plt.close(fig)
+        return img
+
+    def create_horizontal_bar_chart(
+        self,
+        data: Dict[str, float],
+        title: str,
+        width: float = 6,
+        height: float = 4,
+    ) -> Image:
+        """Create a horizontal bar chart.
+
+        Args:
+            data: Dictionary of labels to values
+            title: Chart title
+            width: Chart width in inches
+            height: Chart height in inches
+
+        Returns:
+            ReportLab Image object
+        """
+        fig, ax = plt.subplots(figsize=(width, height), dpi=100)
+
+        labels = list(data.keys())
+        values = list(data.values())
+
+        y_pos = range(len(labels))
+        colors_list = self.chart_colors[: len(values)]
+
+        ax.barh(y_pos, values, color=colors_list)
+        ax.set_yticks(y_pos)
+        ax.set_yticklabels(labels, fontsize=8)
+        ax.invert_yaxis()
+        ax.set_title(title, fontsize=10, fontweight="bold", pad=10)
+        ax.grid(axis="x", alpha=0.3)
+        ax.spines["top"].set_visible(False)
+        ax.spines["right"].set_visible(False)
+
+        plt.tight_layout()
+
+        img = self._fig_to_image(fig, width)
+        plt.close(fig)
+        return img
+
+    def _fig_to_image(self, fig, width: float) -> Image:
+        """Convert matplotlib figure to ReportLab Image.
+
+        Args:
+            fig: Matplotlib figure
+            width: Target width in inches
+
+        Returns:
+            ReportLab Image
+        """
+        buf = io.BytesIO()
+        canvas = FigureCanvas(fig)
+        canvas.print_png(buf)
+        buf.seek(0)
+
+        img = Image(buf, width=width * inch, height=fig.get_figheight() * inch)
+        return img
+
+    def _empty_chart(self, title: str, width: float, height: float) -> Image:
+        """Create an empty chart placeholder.
+
+        Args:
+            title: Chart title
+            width: Chart width
+            height: Chart height
+
+        Returns:
+            ReportLab Image
+        """
+        fig, ax = plt.subplots(figsize=(width, height), dpi=100)
+        ax.text(0.5, 0.5, "No data available", ha="center", va="center")
+        ax.set_title(title, fontsize=10, fontweight="bold")
+        ax.axis("off")
+
+        img = self._fig_to_image(fig, width)
+        plt.close(fig)
+        return img
+
+
+class PDFReportGenerator:
+    """Generate PDF reports from helpdesk data."""
+
+    def __init__(
+        self,
+        data: Any,
+        kpis: Dict[str, Any],
+        style: Dict[str, Any],
+        branding: Dict[str, Any],
+        clients: List[Dict[str, str]],
+        categories: Dict[str, List[str]],
+    ):
+        """Initialize report generator.
+
+        Args:
+            data: DataLoader instance
+            kpis: Dictionary of calculated KPIs
+            style: Style configuration
+            branding: Branding configuration
+            clients: Client list
+            categories: Category definitions
+        """
+        self.data = data
+        self.kpis = kpis
+        self.theme = ReportTheme(style, branding)
+        self.chart_gen = ChartGenerator(self.theme)
+        self.clients = clients
+        self.categories = categories
+        self.elements: List[Flowable] = []
+
+    def generate(self, output_path: Union[str, Path]) -> None:
+        """Generate the PDF report.
+
+        Args:
+            output_path: Path to save the PDF
+        """
+        output_path = Path(output_path)
+        output_path.parent.mkdir(parents=True, exist_ok=True)
+
+        doc = SimpleDocTemplate(
+            str(output_path),
+            pagesize=A4,
+            topMargin=self.theme.style.get("page_margin", 40),
+            bottomMargin=self.theme.style.get("page_margin", 40),
+            leftMargin=self.theme.style.get("page_margin", 40),
+            rightMargin=self.theme.style.get("page_margin", 40),
+        )
+
+        self._build_content()
+
+        doc.build(self.elements, onFirstPage=self._page_layout, onLaterPages=self._page_layout)
+
+        logger.info(f"PDF report generated: {output_path}")
+
+    def _page_layout(self, canvas, doc):
+        """Apply page layout (header/footer).
+
+        Args:
+            canvas: ReportLab canvas
+            doc: Document
+        """
+        style = self.theme.style
+        branding = self.theme.branding
+
+        canvas.saveState()
+
+        canvas.setFont("Helvetica", 8)
+        canvas.setFillColor(colors.HexColor(style.get("light_text_color", "#7F8C8D")))
+
+        page_num = canvas.getPageNumber()
+        text = f"Page {page_num}"
+        canvas.drawRightString(doc.width + doc.leftMargin, 0.5 * inch, text)
+
+        footer_text = f"Generated: {datetime.now().strftime('%Y-%m-%d %H:%M')}"
+        canvas.drawString(doc.leftMargin, 0.5 * inch, footer_text)
+
+        canvas.restoreState()
+
+    def _build_content(self):
+        """Build all report content."""
+        self._build_cover_page()
+        self._build_ticket_volumes_section()
+        self._build_category_section()
+        self._build_ticket_status_section()
+        self._build_agent_performance_section()
+        self._build_client_management_section()
+        self._build_kpi_summary_section()
+
+    def _build_cover_page(self):
+        """Build the cover page."""
+        branding = self.theme.branding
+
+        self.elements.append(Spacer(1, 2 * inch))
+
+        company_name = branding.get("company_name", "Company")
+        title = branding.get("report_title", "IT Helpdesk Report")
+
+        self.elements.append(
+            Paragraph(company_name, self.theme.styles["ReportTitle"])
+        )
+        self.elements.append(Spacer(1, 0.3 * inch))
+        self.elements.append(
+            Paragraph(title, self.theme.styles["Heading1"])
+        )
+
+        self.elements.append(Spacer(1, 0.5 * inch))
+
+        stats = self.data.get_summary_stats()
+        date_range = stats.get("date_range", {})
+        min_date = date_range.get("min")
+        max_date = date_range.get("max")
+
+        if min_date and max_date:
+            period_text = f"Report Period: {min_date.strftime('%Y-%m-%d')} to {max_date.strftime('%Y-%m-%d')}"
+            self.elements.append(Paragraph(period_text, self.theme.styles["Normal"]))
+
+        self.elements.append(Spacer(1, 0.3 * inch))
+
+        summary_text = f"""
+        <b>Total Tickets:</b> {stats['total_tickets']} | 
+        <b>Open:</b> {stats['open_tickets']} | 
+        <b>Closed:</b> {stats['closed_tickets']}
+        """
+        self.elements.append(Paragraph(summary_text, self.theme.styles["Normal"]))
+
+        self.elements.append(Spacer(1, 2 * inch))
+
+        generated_by = branding.get("generated_by_label", "Generated by")
+        self.elements.append(
+            Paragraph(f"{generated_by}: ITS Department", self.theme.styles["Normal"])
+        )
+
+        self.elements.append(PageBreak())
+
+    def _build_ticket_volumes_section(self):
+        """Build ticket volumes section."""
+        self.elements.append(
+            Paragraph("IT Helpdesk: Ticket Volumes", self.theme.styles["SectionHeading"])
+        )
+
+        df = self.data.get_tickets()
+
+        if "created_at" in df.columns:
+            df_copy = df.copy()
+            df_copy["date"] = df_copy["created_at"].dt.date
+            daily_new = df_copy.groupby("date").size().to_dict()
+
+            daily_chart = self.chart_gen.create_bar_chart(
+                daily_new,
+                "Daily Ticket Volume",
+                "Date",
+                "Tickets",
+                width=6,
+                height=3,
+            )
+            self.elements.append(daily_chart)
+            self.elements.append(Spacer(1, 0.3 * inch))
+
+        closed = len(df[df["is_closed"] == True])
+        open_count = len(df[df["state"] != "Closed"])
+
+        summary_data = [
+            ["Status", "Count"],
+            ["New Tickets", open_count],
+            ["Closed Tickets", closed],
+            ["Total", len(df)],
+        ]
+
+        table = Table(summary_data, colWidths=[3 * inch, 2 * inch])
+        table.setStyle(
+            TableStyle(
+                [
+                    ("BACKGROUND", (0, 0), (-1, 0), self.theme.get_color("primary_color")),
+                    ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
+                    ("ALIGN", (0, 0), (-1, -1), "CENTER"),
+                    ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                    ("FONTSIZE", (0, 0), (-1, 0), 10),
+                    ("BOTTOMPADDING", (0, 0), (-1, 0), 8),
+                    ("BACKGROUND", (0, 1), (-1, -1), colors.white),
+                    ("GRID", (0, 0), (-1, -1), 1, colors.grey),
+                ]
+            )
+        )
+        self.elements.append(table)
+        self.elements.append(Spacer(1, 0.2 * inch))
+
+        remark = "Remark: Data based on the ITS Odoo HelpDesk"
+        self.elements.append(
+            Paragraph(remark, self.theme.styles["Normal"])
+        )
+
+        self.elements.append(PageBreak())
+
+    def _build_category_section(self):
+        """Build category distribution section."""
+        self.elements.append(
+            Paragraph("IT Helpdesk: Ticket Volumes by Category", self.theme.styles["SectionHeading"])
+        )
+
+        df = self.data.get_tickets()
+
+        def categorize(subject: str) -> str:
+            if not subject:
+                return "Other"
+            subject_upper = str(subject).upper()
+            for cat_name, keywords in self.categories.items():
+                if any(kw.upper() in subject_upper for kw in keywords):
+                    return cat_name
+            return "Other"
+
+        df_copy = df.copy()
+        df_copy["category"] = df_copy["subject"].apply(categorize)
+
+        category_dist = df_copy.groupby("category").size().to_dict()
+
+        if category_dist:
+            pie_chart = self.chart_gen.create_pie_chart(
+                category_dist,
+                "Ticket Distribution by Category",
+                width=5,
+                height=4,
+            )
+            self.elements.append(pie_chart)
+
+        self.elements.append(PageBreak())
+
+    def _build_ticket_status_section(self):
+        """Build ticket status section."""
+        self.elements.append(
+            Paragraph("IT Helpdesk: Ticket Status", self.theme.styles["SectionHeading"])
+        )
+
+        df = self.data.get_tickets()
+
+        closed_kpi = self.kpis.get("closed_rate")
+        if closed_kpi:
+            self.elements.append(
+                Paragraph(
+                    f"<b>Closed Rate:</b> {closed_kpi.value:.1f}%",
+                    self.theme.styles["SubHeading"]
+                )
+            )
+
+        self.elements.append(Spacer(1, 0.2 * inch))
+
+        summary_data = [
+            ["Metric", "Value"],
+            ["Total Tickets", len(df)],
+            ["Closed", len(df[df["is_closed"] == True])],
+            ["Open", len(df[df["state"] != "Closed"])],
+        ]
+
+        table = Table(summary_data, colWidths=[3 * inch, 2 * inch])
+        table.setStyle(
+            TableStyle(
+                [
+                    ("BACKGROUND", (0, 0), (-1, 0), self.theme.get_color("primary_color")),
+                    ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
+                    ("ALIGN", (0, 0), (-1, -1), "CENTER"),
+                    ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                    ("GRID", (0, 0), (-1, -1), 1, colors.grey),
+                ]
+            )
+        )
+        self.elements.append(table)
+
+        self.elements.append(PageBreak())
+
+    def _build_agent_performance_section(self):
+        """Build agent performance section."""
+        self.elements.append(
+            Paragraph("IT Helpdesk: Agent Performance", self.theme.styles["SectionHeading"])
+        )
+
+        df = self.data.get_tickets()
+
+        agent_stats = (
+            df[df["assignee"].notna() & (df["assignee"] != "")]
+            .groupby("assignee")
+            .agg(
+                total_tickets=("ticket_number", "count"),
+                total_hours=("hours_spent", "sum"),
+                closed=("is_closed", "sum"),
+            )
+            .reset_index()
+        )
+
+        agent_stats = agent_stats.sort_values("total_tickets", ascending=False).head(20)
+
+        if not agent_stats.empty:
+            table_data = [["Agent", "Tickets", "Hours", "Closed"]]
+            for _, row in agent_stats.iterrows():
+                table_data.append([
+                    str(row["assignee"])[:25],
+                    str(row["total_tickets"]),
+                    f"{row['total_hours']:.1f}",
+                    str(row["closed"]),
+                ])
+
+            table = Table(table_data, colWidths=[2.5 * inch, 1 * inch, 1 * inch, 1 * inch])
+            table.setStyle(
+                TableStyle(
+                    [
+                        ("BACKGROUND", (0, 0), (-1, 0), self.theme.get_color("primary_color")),
+                        ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
+                        ("ALIGN", (0, 0), (-1, -1), "CENTER"),
+                        ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                        ("FONTSIZE", (0, 0), (-1, -1), 8),
+                        ("GRID", (0, 0), (-1, -1), 1, colors.grey),
+                    ]
+                )
+            )
+            self.elements.append(table)
+
+        self.elements.append(PageBreak())
+
+    def _build_client_management_section(self):
+        """Build client management section."""
+        self.elements.append(
+            Paragraph("IT Helpdesk: Client Management", self.theme.styles["SectionHeading"])
+        )
+
+        client_names = [c["code"] for c in self.clients]
+
+        metrics = self.data.get_client_metrics(client_names)
+
+        if not metrics.empty:
+            table_data = [["Client", "Tickets", "Closed", "Hours"]]
+            for _, row in metrics.iterrows():
+                table_data.append([
+                    str(row["client"]),
+                    str(row["total_tickets"]),
+                    str(row["closed_tickets"]),
+                    f"{row['total_hours']:.1f}",
+                ])
+
+            table = Table(table_data, colWidths=[2 * inch, 1.5 * inch, 1.5 * inch, 1.5 * inch])
+            table.setStyle(
+                TableStyle(
+                    [
+                        ("BACKGROUND", (0, 0), (-1, 0), self.theme.get_color("primary_color")),
+                        ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
+                        ("ALIGN", (0, 0), (-1, -1), "CENTER"),
+                        ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                        ("GRID", (0, 0), (-1, -1), 1, colors.grey),
+                    ]
+                )
+            )
+            self.elements.append(table)
+        else:
+            self.elements.append(Paragraph("No client data available", self.theme.styles["Normal"]))
+
+        self.elements.append(PageBreak())
+
+    def _build_kpi_summary_section(self):
+        """Build KPI summary section."""
+        self.elements.append(
+            Paragraph("KPI Summary", self.theme.styles["SectionHeading"])
+        )
+
+        table_data = [["KPI", "Value", "Category"]]
+
+        for name, kpi in self.kpis.items():
+            table_data.append([
+                kpi.name,
+                kpi.format_value(),
+                kpi.category.replace("_", " ").title(),
+            ])
+
+        table = Table(table_data, colWidths=[2.5 * inch, 2 * inch, 1.5 * inch])
+        table.setStyle(
+            TableStyle(
+                [
+                    ("BACKGROUND", (0, 0), (-1, 0), self.theme.get_color("primary_color")),
+                    ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
+                    ("ALIGN", (0, 0), (-1, -1), "CENTER"),
+                    ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                    ("GRID", (0, 0), (-1, -1), 1, colors.grey),
+                ]
+            )
+        )
+        self.elements.append(table)

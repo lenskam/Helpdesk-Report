@@ -1,0 +1,65 @@
+{
+    "description": "KPI benchmark thresholds for performance evaluation",
+    "thresholds": {
+        "ticket_volume": {
+            "low": 50,
+            "medium": 100,
+            "high": 200,
+            "unit": "tickets"
+        },
+        "first_response_time": {
+            "excellent": 1,
+            "good": 4,
+            "acceptable": 8,
+            "unit": "hours"
+        },
+        "average_handle_time": {
+            "excellent": 0.5,
+            "good": 1,
+            "acceptable": 2,
+            "unit": "hours"
+        },
+        "first_contact_resolution": {
+            "excellent": 90,
+            "good": 75,
+            "acceptable": 60,
+            "unit": "percentage"
+        },
+        "closed_rate": {
+            "excellent": 95,
+            "good": 85,
+            "acceptable": 70,
+            "unit": "percentage"
+        },
+        "backlog": {
+            "low": 10,
+            "medium": 25,
+            "high": 50,
+            "unit": "tickets"
+        },
+        "agent_utilization": {
+            "excellent": 80,
+            "good": 65,
+            "acceptable": 50,
+            "unit": "percentage"
+        },
+        "cost_per_ticket": {
+            "excellent": 10000,
+            "good": 20000,
+            "acceptable": 35000,
+            "unit": "XAF"
+        },
+        "hotline_rate": {
+            "target": 40,
+            "unit": "percentage"
+        }
+    },
+    "rating_labels": {
+        "excellent": "Excellent",
+        "good": "Good",
+        "acceptable": "Acceptable",
+        "warning": "Needs Attention",
+        "critical": "Critical"
+    },
+    "notes": "Adjust these thresholds based on organizational goals and industry benchmarks."
+}

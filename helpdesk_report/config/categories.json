@@ -1,0 +1,74 @@
+{
+    "description": "Category extraction patterns for ticket subjects",
+    "categories": [
+        {
+            "id": "database",
+            "name": "Database",
+            "keywords": ["BD", "DATABASE", "SQL", "DB"],
+            "priority": 10
+        },
+        {
+            "id": "password_reset",
+            "name": "Password Reset",
+            "keywords": ["MOT DE PASSE", "PASSWORD", "REINITIALISATION", "LOGIN"],
+            "priority": 20
+        },
+        {
+            "id": "access_rights",
+            "name": "Access Rights",
+            "keywords": ["ACCES", "ACCESS", "DROIT", "PERMISSION", "PROFIL"],
+            "priority": 15
+        },
+        {
+            "id": "error_issue",
+            "name": "Error/Issue",
+            "keywords": ["ERREUR", "ERROR", "IMPOSSIBLE", "ECHEC", "PROBLEME", "BUG"],
+            "priority": 25
+        },
+        {
+            "id": "profile_update",
+            "name": "Profile Update",
+            "keywords": ["MISE A JOUR", "MODIFICATION", "UPDATE", "MODIFY", "CHANGE"],
+            "priority": 12
+        },
+        {
+            "id": "creation",
+            "name": "Creation",
+            "keywords": ["CREATION", "CREER", "NEW", "NOUVEAU", "AJOUT"],
+            "priority": 18
+        },
+        {
+            "id": "invoice",
+            "name": "Invoice/Billing",
+            "keywords": ["FACTURE", "FACTURATION", "INVOICE", "CDN", "PO", "BC"],
+            "priority": 22
+        },
+        {
+            "id": "report",
+            "name": "Report/Statement",
+            "keywords": ["ETAT", "RAPPORT", "REPORT", "EXTRACTION", "GRAND LIVRE", "BALANCE"],
+            "priority": 14
+        },
+        {
+            "id": "article",
+            "name": "Article Management",
+            "keywords": ["ARTICLE", "PRODUIT", "ARTICLE"],
+            "priority": 16
+        },
+        {
+            "id": "other",
+            "name": "Other",
+            "keywords": [],
+            "priority": 1
+        }
+    ],
+    "action_types": [
+        {"pattern": "CREATION|CREER|NEW", "name": "Creation"},
+        {"pattern": "MODIFICATION|MODIFY|CHANGE|MISE A JOUR|UPDATE", "name": "Modification"},
+        {"pattern": "SUPPRESSION|DELETE|REMOVE", "name": "Deletion"},
+        {"pattern": "CONSULTATION|VIEW|READ", "name": "Consultation"},
+        {"pattern": "REINITIALISATION|RESET", "name": "Reset"},
+        {"pattern": "VALIDATION|APPROVE", "name": "Validation"},
+    ],
+    "notes": "Categories are matched by keywords in ticket subject. Priority determines matching order."
+}

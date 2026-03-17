@@ -1,0 +1,56 @@
+{
+    "description": "Styling configuration for PDF report generation",
+    "primary_color": "#1E3A5F",
+    "secondary_color": "#4A90A4",
+    "accent_color": "#F5A623",
+    "success_color": "#27AE60",
+    "warning_color": "#F39C12",
+    "danger_color": "#E74C3C",
+    "background_color": "#FFFFFF",
+    "text_color": "#2C3E50",
+    "light_text_color": "#7F8C8D",
+    "border_color": "#BDC3C7",
+    "font_family": "Helvetica",
+    "font_family_bold": "Helvetica-Bold",
+    "font_family_italic": "Helvetica-Oblique",
+    "title_font_size": 24,
+    "heading_font_size": 16,
+    "subheading_font_size": 14,
+    "body_font_size": 10,
+    "small_font_size": 8,
+    "page_margin": 40,
+    "line_spacing": 1.2,
+    "chart_colors": [
+        "#1E3A5F",
+        "#4A90A4",
+        "#F5A623",
+        "#27AE60",
+        "#E74C3C",
+        "#9B59B6",
+        "#3498DB",
+        "#E67E22",
+        "#1ABC9C",
+        "#34495E"
+    ],
+    "chart_grid_color": "#ECF0F1",
+    "chart_annotation_color": "#2C3E50",
+    "table": {
+        "header_background": "#1E3A5F",
+        "header_text": "#FFFFFF",
+        "row_alternate": "#F8F9FA",
+        "row_hover": "#E8F4F8",
+        "border_width": 0.5,
+        "cell_padding": 6
+    },
+    "page_numbers": {
+        "enabled": true,
+        "position": "bottom_center",
+        "font_size": 9
+    },
+    "watermark": {
+        "enabled": false,
+        "text": "",
+        "color": "#CCCCCC",
+        "angle": 45
+    }
+}
