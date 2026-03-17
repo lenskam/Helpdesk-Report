@@ -614,7 +614,7 @@ class PDFReportGenerator:
         self.elements.append(PageBreak())
 
     def _build_ticket_status_section(self):
-        """Build ticket status section with pending analysis and overdue tickets list."""
+        """Build ticket status section with close rate trend and pending analysis."""
         from datetime import datetime
         
         self.elements.append(
@@ -623,17 +623,7 @@ class PDFReportGenerator:
 
         df = self.data.get_tickets()
 
-        closed_kpi = self.kpis.get("closed_rate")
-        if closed_kpi:
-            self.elements.append(
-                Paragraph(
-                    f"<b>Closed Rate:</b> {closed_kpi.value:.1f}%",
-                    self.theme.styles["SubHeading"])
-            )
-
-        self.elements.append(Spacer(1, 0.2 * inch))
-
-        self._build_close_rate_by_hours_chart(df)
+        self._build_close_rate_trend_chart(df)
 
         self.elements.append(Spacer(1, 0.3 * inch))
 
@@ -642,6 +632,61 @@ class PDFReportGenerator:
         self.elements.append(Spacer(1, 0.3 * inch))
 
         self._build_overdue_tickets_table(df)
+
+    def _build_close_rate_trend_chart(self, df):
+        """Build line chart showing close rate trend by days (1-5 days)."""
+        import pandas as pd
+        
+        self.elements.append(
+            Paragraph("Close Rate Trend (1-5 Days)", self.theme.styles["SubHeading"])
+        )
+
+        closed_df = df[df["is_closed"] == True].copy()
+        
+        if len(closed_df) == 0:
+            self.elements.append(
+                Paragraph("No closed tickets to analyze", self.theme.styles["Normal"])
+            )
+            return
+        
+        if "closed_at" not in closed_df.columns or "created_at" not in closed_df.columns:
+            self.elements.append(
+                Paragraph("Missing required date columns", self.theme.styles["Normal"])
+            )
+            return
+        
+        closed_df = closed_df[
+            closed_df["closed_at"].notna() & 
+            closed_df["created_at"].notna()
+        ]
+        
+        if len(closed_df) == 0:
+            self.elements.append(
+                Paragraph("No tickets with valid dates", self.theme.styles["Normal"])
+            )
+            return
+        
+        closed_df["days_to_close"] = (
+            closed_df["closed_at"] - closed_df["created_at"]
+        ).dt.total_seconds() / 86400
+        
+        total_closed = len(closed_df)
+        
+        close_rate_by_day = {}
+        for day in [1, 2, 3, 4, 5]:
+            closed_within_day = len(closed_df[closed_df["days_to_close"] <= day])
+            rate = (closed_within_day / total_closed * 100) if total_closed > 0 else 0
+            close_rate_by_day[f"{day} day(s)"] = rate
+        
+        line_chart = self.chart_gen.create_line_chart(
+            close_rate_by_day,
+            "Cumulative Close Rate by Days",
+            "Days to Close",
+            "Close Rate (%)",
+            width=6,
+            height=3.5,
+        )
+        self.elements.append(line_chart)
 
     def _build_close_rate_by_hours_chart(self, df):
         """Build line chart showing close rate by hours spent."""
