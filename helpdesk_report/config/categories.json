@@ -68,7 +68,7 @@
         {"pattern": "SUPPRESSION|DELETE|REMOVE", "name": "Deletion"},
         {"pattern": "CONSULTATION|VIEW|READ", "name": "Consultation"},
         {"pattern": "REINITIALISATION|RESET", "name": "Reset"},
-        {"pattern": "VALIDATION|APPROVE", "name": "Validation"},
+        {"pattern": "VALIDATION|APPROVE", "name": "Validation"}
     ],
     "notes": "Categories are matched by keywords in ticket subject. Priority determines matching order."
 }
