@@ -3,23 +3,21 @@ from typing import Any, Dict, List, Optional
 
 from .agent import register_kpis as register_agent_kpis
 from .base import BaseKPI, KPIRegistry, KPIResult
-from .financial import register_kpis as register_financial_kpis
+from .derived import register_kpis as register_derived_kpis
 from .productivity import register_kpis as register_productivity_kpis
 
 
 def initialize_kpis(
     categories: Optional[Dict[str, List[str]]] = None,
-    operational_costs: Optional[Dict] = None,
 ) -> None:
     """Initialize and register all KPIs.
 
     Args:
         categories: Category definitions for ticket classification
-        operational_costs: Operational costs for financial KPIs
     """
     register_productivity_kpis(categories)
     register_agent_kpis()
-    register_financial_kpis(operational_costs)
+    register_derived_kpis()
 
 
 def calculate_all_kpis(data: Any) -> Dict[str, KPIResult]:

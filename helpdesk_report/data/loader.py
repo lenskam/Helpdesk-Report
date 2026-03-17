@@ -114,6 +114,33 @@ class DataLoader:
         if "state" in self.df.columns:
             self.df["state"] = self.df["state"].str.strip()
 
+        self._calculate_hours_spent()
+
+    def _calculate_hours_spent(self) -> None:
+        """Calculate hours spent from Close Date - Created On for tickets with 0 or missing hours_spent."""
+        if "hours_spent" not in self.df.columns:
+            return
+
+        mask = (self.df["hours_spent"] == 0) | (self.df["hours_spent"].isna())
+        has_both_dates = self.df["created_at"].notna() & self.df["closed_at"].notna()
+        
+        calculate_mask = mask & has_both_dates
+        
+        if calculate_mask.any():
+            hours_diff = (
+                self.df.loc[calculate_mask, "closed_at"] - 
+                self.df.loc[calculate_mask, "created_at"]
+            ).dt.total_seconds() / 3600
+            
+            hours_diff = hours_diff.clip(lower=0)
+            
+            self.df.loc[calculate_mask, "hours_spent"] = hours_diff
+            
+            logger.info(
+                f"Calculated hours_spent for {calculate_mask.sum()} tickets "
+                f"from Close Date - Created On"
+            )
+
     def filter_by_date_range(
         self,
         start_date: Optional[Union[str, datetime]] = None,

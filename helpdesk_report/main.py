@@ -81,7 +81,6 @@ def generate_report(
 
         config = get_config(config_dir) if config_dir else get_config()
 
-        operational_costs = config.load_operational_costs()
         categories_config = config.load_categories()
         clients_config = config.load_clients()
 
@@ -90,7 +89,7 @@ def generate_report(
             for cat in categories_config.get("categories", [])
         }
 
-        initialize_kpis(categories, operational_costs)
+        initialize_kpis(categories)
 
         logger.info(f"Loading data from {data_source}")
         loader = DataLoader(data_source)
