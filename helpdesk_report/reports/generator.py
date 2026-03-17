@@ -628,32 +628,12 @@ class PDFReportGenerator:
             self.elements.append(
                 Paragraph(
                     f"<b>Closed Rate:</b> {closed_kpi.value:.1f}%",
-                    self.theme.styles["SubHeading"]
-                )
+                    self.theme.styles["SubHeading"])
             )
 
         self.elements.append(Spacer(1, 0.2 * inch))
 
-        summary_data = [
-            ["Metric", "Value"],
-            ["Total Tickets", len(df)],
-            ["Closed", len(df[df["is_closed"] == True])],
-            ["Open", len(df[df["state"] != "Closed"])],
-        ]
-
-        table = Table(summary_data, colWidths=[3 * inch, 2 * inch])
-        table.setStyle(
-            TableStyle(
-                [
-                    ("BACKGROUND", (0, 0), (-1, 0), self.theme.get_color("primary_color")),
-                    ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
-                    ("ALIGN", (0, 0), (-1, -1), "CENTER"),
-                    ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
-                    ("GRID", (0, 0), (-1, -1), 1, colors.grey),
-                ]
-            )
-        )
-        self.elements.append(table)
+        self._build_close_rate_by_hours_chart(df)
 
         self.elements.append(Spacer(1, 0.3 * inch))
 
@@ -662,6 +642,68 @@ class PDFReportGenerator:
         self.elements.append(Spacer(1, 0.3 * inch))
 
         self._build_overdue_tickets_table(df)
+
+    def _build_close_rate_by_hours_chart(self, df):
+        """Build line chart showing close rate by hours spent."""
+        import pandas as pd
+        
+        self.elements.append(
+            Paragraph("Close Rate by Hours to Close", self.theme.styles["SubHeading"])
+        )
+
+        closed_df = df[df["is_closed"] == True].copy()
+        
+        if len(closed_df) == 0:
+            self.elements.append(
+                Paragraph("No closed tickets to analyze", self.theme.styles["Normal"])
+            )
+            return
+        
+        closed_df["hours_spent"] = closed_df.get("hours_spent", 0)
+        closed_df = closed_df[closed_df["hours_spent"].notna() & (closed_df["hours_spent"] > 0)]
+        
+        if len(closed_df) == 0:
+            self.elements.append(
+                Paragraph("No tickets with hours spent data", self.theme.styles["Normal"])
+            )
+            return
+        
+        hours_min = closed_df["hours_spent"].min()
+        hours_max = closed_df["hours_spent"].max()
+        
+        if hours_max <= 0:
+            self.elements.append(
+                Paragraph("No valid hours data for analysis", self.theme.styles["Normal"])
+            )
+            return
+        
+        num_buckets = min(10, len(closed_df))
+        closed_df["hours_bucket"] = pd.qcut(closed_df["hours_spent"], q=num_buckets, duplicates='drop')
+        
+        bucket_stats = closed_df.groupby("hours_bucket", observed=True).agg(
+            total=("ticket_number", "count"),
+            closed=("is_closed", "sum")
+        ).reset_index()
+        
+        bucket_stats["close_rate"] = (bucket_stats["closed"] / bucket_stats["total"] * 100)
+        
+        bucket_labels = []
+        for idx, row in bucket_stats.iterrows():
+            bucket = row["hours_bucket"]
+            bucket_labels.append(f"{bucket.left:.1f}-{bucket.right:.1f}")
+        
+        close_rate_data = {label: rate for label, rate in zip(bucket_labels, bucket_stats["close_rate"])}
+        
+        if close_rate_data:
+            line_chart = self.chart_gen.create_line_chart(
+                close_rate_data,
+                "Close Rate by Hours to Close",
+                "Hours Spent",
+                "Close Rate (%)",
+                width=6,
+                height=3.5,
+            )
+            self.elements.append(line_chart)
 
         self.elements.append(PageBreak())
 
