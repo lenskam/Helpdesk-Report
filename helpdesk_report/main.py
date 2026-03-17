@@ -112,7 +112,9 @@ def generate_report(
 
         if output is None:
             timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
-            output = Path(f"helpdesk_report_{timestamp}.pdf")
+            output_dir = Path(__file__).parent / "outputs"
+            output_dir.mkdir(parents=True, exist_ok=True)
+            output = output_dir / f"helpdesk_report_{timestamp}.pdf"
 
         logger.info(f"Generating PDF report: {output}")
 
