@@ -1,4 +1,4 @@
-"""Data loader module for reading and processing helpdesk CSV data."""
+"""Data loader module for reading and processing helpdesk data (CSV/Excel)."""
 import logging
 from datetime import datetime
 from pathlib import Path
@@ -30,34 +30,49 @@ COLUMN_MAPPING = {
 
 
 class DataLoader:
-    """Load and process helpdesk CSV data."""
+    """Load and process helpdesk data from CSV or Excel files."""
 
-    def __init__(self, csv_path: Union[str, Path]):
+    def __init__(self, data_path: Union[str, Path]):
         """Initialize the data loader.
 
         Args:
-            csv_path: Path to the CSV file
+            data_path: Path to the CSV or Excel file
         """
-        self.csv_path = Path(csv_path)
+        self.data_path = Path(data_path)
         self.df: Optional[pd.DataFrame] = None
         self.raw_df: Optional[pd.DataFrame] = None
         self._load_data()
 
     def _load_data(self) -> None:
-        """Load and preprocess the CSV data."""
+        """Load and preprocess the data based on file extension."""
         try:
-            self.raw_df = pd.read_csv(
-                self.csv_path,
-                delimiter=";",
-                encoding="latin-1",
-                dtype=str,
-                keep_default_na=False,
-            )
+            file_ext = self.data_path.suffix.lower()
+
+            if file_ext in [".xlsx", ".xls"]:
+                logger.info(f"Loading Excel file: {self.data_path}")
+                self.raw_df = pd.read_excel(
+                    self.data_path,
+                    engine="openpyxl" if file_ext == ".xlsx" else "xlrd",
+                    dtype=str,
+                    keep_default_na=False,
+                )
+            elif file_ext == ".csv":
+                logger.info(f"Loading CSV file: {self.data_path}")
+                self.raw_df = pd.read_csv(
+                    self.data_path,
+                    delimiter=";",
+                    encoding="latin-1",
+                    dtype=str,
+                    keep_default_na=False,
+                )
+            else:
+                raise ValueError(f"Unsupported file format: {file_ext}")
+
             self._map_columns()
             self._convert_types()
-            logger.info(f"Loaded {len(self.df)} tickets from {self.csv_path}")
+            logger.info(f"Loaded {len(self.df)} tickets from {self.data_path}")
         except Exception as e:
-            logger.error(f"Failed to load CSV data: {e}")
+            logger.error(f"Failed to load data: {e}")
             raise
 
     def _map_columns(self) -> None:
