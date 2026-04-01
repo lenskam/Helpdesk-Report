@@ -22,13 +22,13 @@ class KPIResult:
         if self.unit == "percentage":
             return f"{self.value:.1f}%"
         elif self.unit == "hours":
-            return f"{self.value:.2f} hours"
+            return f"{self.value:.1f} hours"
         elif self.unit == "tickets":
             return f"{int(self.value)} tickets"
         elif self.unit == "XAF":
             return f"{self.value:,.0f} XAF"
         else:
-            return f"{self.value}"
+            return f"{self.value:.1f}"
 
 
 class BaseKPI(ABC):

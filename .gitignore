@@ -41,8 +41,7 @@ htmlcov/
 
 # Reports
 *.pdf
-output/
-reports/
+helpdesk_report/outputs/
 
 # OS
 .DS_Store
@@ -54,3 +53,5 @@ Thumbs.db
 # Temporary files
 *.tmp
 temp/
+
+outputs/

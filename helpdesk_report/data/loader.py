@@ -10,35 +10,34 @@ from dateutil import parser as date_parser
 logger = logging.getLogger(__name__)
 
 COLUMN_MAPPING = {
-    "ID Externe": "id",
-    "Number": "ticket_number",
-    "Subject": "subject",
-    "Email": "email",
-    "Phone": "phone",
-    "Priority": "priority",
-    "Assign To/Nom": "assignee",
-    "Claimer/Nom": "requester",
-    "Claimer/Nom de la société": "requester_company",
-    "Created on": "created_at",
-    "Close Date": "closed_at",
-    "State": "state",
-    "Is Ticket Closed ?": "is_closed",
-    "Remaining Hours to live": "remaining_hours",
-    "Description": "description",
-    "Total Hours Spent": "hours_spent",
+    "id": "id",
+    "name": "ticket_number",
+    "subject": "subject",
+    "email": "email",
+    "phone": "phone",
+    "priority": "priority",
+    "user_id/name": "assignee",
+    "claimer_id/name": "requester",
+    "create_date": "created_at",
+    "close_date": "closed_at",
+    "state": "state",
+    "is_close": "is_closed",
+    "description": "description",
 }
 
 
 class DataLoader:
     """Load and process helpdesk data from CSV or Excel files."""
 
-    def __init__(self, data_path: Union[str, Path]):
+    def __init__(self, data_path: Union[str, Path], config: Any = None):
         """Initialize the data loader.
 
         Args:
             data_path: Path to the CSV or Excel file
+            config: Optional configuration object
         """
         self.data_path = Path(data_path)
+        self.config = config
         self.df: Optional[pd.DataFrame] = None
         self.raw_df: Optional[pd.DataFrame] = None
         self._load_data()
@@ -60,8 +59,8 @@ class DataLoader:
                 logger.info(f"Loading CSV file: {self.data_path}")
                 self.raw_df = pd.read_csv(
                     self.data_path,
-                    delimiter=";",
-                    encoding="latin-1",
+                    delimiter=",",
+                    encoding="utf-8",
                     dtype=str,
                     keep_default_na=False,
                 )
@@ -109,10 +108,18 @@ class DataLoader:
             )
 
         if "is_closed" in self.df.columns:
-            self.df["is_closed"] = self.df["is_closed"].str.upper() == "TRUE"
+            self.df["is_closed"] = self.df["is_closed"].apply(
+                lambda x: str(x).upper() == "TRUE" if pd.notna(x) else False
+            )
 
         if "state" in self.df.columns:
             self.df["state"] = self.df["state"].str.strip()
+
+        if "hours_spent" not in self.df.columns:
+            self.df["hours_spent"] = 0.0
+
+        if "remaining_hours" not in self.df.columns:
+            self.df["remaining_hours"] = 0
 
         self._calculate_hours_spent()
 
@@ -120,13 +127,16 @@ class DataLoader:
         """Calculate business hours between two dates, excluding weekends.
         
         Args:
-            start: Start datetime
-            end: End datetime
+            start: Start datetime (with time component)
+            end: End datetime (with time component)
             
         Returns:
-            Number of business hours (only Mon-Fri, 24h/day)
+            Number of business hours (Mon-Fri, 8h/day)
         """
         if start is None or end is None:
+            return 0
+        
+        if end <= start:
             return 0
         
         total_hours = 0.0
@@ -134,12 +144,14 @@ class DataLoader:
         
         while current < end:
             if current.weekday() < 5:
-                next_day = min(current + pd.Timedelta(days=1), end)
-                hours = (next_day - current).total_seconds() / 3600
-                total_hours += hours
-                current = next_day
+                hour_limit = min(current + pd.Timedelta(hours=8), end)
+                hours = (hour_limit - current).total_seconds() / 3600
+                if hours > 0:
+                    total_hours += hours
+                current = current + pd.Timedelta(days=1)
             else:
                 current = current + pd.Timedelta(days=1)
+                current = current.replace(hour=0, minute=0, second=0, microsecond=0)
         
         return max(0, total_hours)
 
