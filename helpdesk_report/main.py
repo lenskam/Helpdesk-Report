@@ -1,8 +1,11 @@
 """CLI entry point for helpdesk report generator."""
 import logging
 import sys
+import os
 from datetime import datetime
 from pathlib import Path
+
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 import click
 
@@ -10,6 +13,7 @@ from helpdesk_report.config import get_config
 from helpdesk_report.data.loader import DataLoader
 from helpdesk_report.kpis import calculate_all_kpis, initialize_kpis
 from helpdesk_report.reports.generator import PDFReportGenerator
+from helpdesk_report.i18n import get_i18n
 
 
 logging.basicConfig(
@@ -64,6 +68,13 @@ def cli():
     is_flag=True,
     help="Enable verbose logging",
 )
+@click.option(
+    "--lang",
+    "-l",
+    type=click.Choice(["en", "fr", "both"]),
+    default="both",
+    help="Language for the report (en: English, fr: French, both: both languages)",
+)
 def generate_report(
     data_source: Path,
     start_date: str,
@@ -71,6 +82,7 @@ def generate_report(
     output: Path,
     config_dir: Path,
     verbose: bool,
+    lang: str,
 ):
     """Generate a PDF helpdesk report."""
     if verbose:
@@ -80,6 +92,10 @@ def generate_report(
         logger.info("Starting report generation...")
 
         config = get_config(config_dir) if config_dir else get_config()
+        
+        i18n_config_dir = config_dir if config_dir else None
+        if config_dir is None:
+            i18n_config_dir = Path(__file__).parent / "config"
 
         categories_config = config.load_categories()
         clients_config = config.load_clients()
@@ -92,7 +108,7 @@ def generate_report(
         initialize_kpis(categories)
 
         logger.info(f"Loading data from {data_source}")
-        loader = DataLoader(data_source)
+        loader = DataLoader(data_source, config)
 
         is_valid, errors = loader.validate()
         if not is_valid:
@@ -109,29 +125,52 @@ def generate_report(
         for name, result in kpi_results.items():
             logger.info(f"  {name}: {result.format_value()}")
 
-        if output is None:
-            timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
-            output_dir = Path(__file__).parent / "outputs"
-            output_dir.mkdir(parents=True, exist_ok=True)
-            output = output_dir / f"helpdesk_report_{timestamp}.pdf"
-
-        logger.info(f"Generating PDF report: {output}")
-
         style = config.load_style()
         branding = config.load_branding()
+        
+        stats = loader.get_summary_stats()
+        date_range = stats.get("date_range", {})
+        max_date = date_range.get("max")
+        
+        if max_date:
+            period_str = max_date.strftime("%Y-%m")
+        else:
+            period_str = datetime.now().strftime("%Y-%m")
 
-        generator = PDFReportGenerator(
-            data=loader,
-            kpis=kpi_results,
-            style=style,
-            branding=branding,
-            clients=clients_config.get("clients", []),
-            categories=categories,
-        )
+        languages = ["en", "fr"] if lang == "both" else [lang]
+        
+        for language in languages:
+            logger.info(f"Generating PDF report in {language}...")
+            
+            i18n = get_i18n(i18n_config_dir, language)
+            
+            if output is None:
+                output_dir = Path(__file__).parent / "outputs"
+                output_dir.mkdir(parents=True, exist_ok=True)
+                output_path = output_dir / f"helpdesk-report_{period_str}_{language.upper()}.pdf"
+            else:
+                if lang == "both":
+                    base = output.stem
+                    ext = output.suffix
+                    parent = output.parent
+                    output_path = parent / f"{base}_{language.upper()}{ext}"
+                else:
+                    output_path = output
 
-        generator.generate(output)
+            generator = PDFReportGenerator(
+                data=loader,
+                kpis=kpi_results,
+                style=style,
+                branding=branding,
+                clients=clients_config.get("clients", []),
+                categories=categories,
+                i18n=i18n,
+                config_dir=i18n_config_dir,
+            )
 
-        click.echo(f"Report generated successfully: {output}")
+            generator.generate(output_path)
+
+            click.echo(f"Report generated successfully: {output_path}")
 
     except Exception as e:
         logger.exception("Failed to generate report")

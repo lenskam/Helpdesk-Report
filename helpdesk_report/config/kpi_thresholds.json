@@ -1,5 +1,32 @@
 {
     "description": "KPI benchmark thresholds for performance evaluation",
+    "outlier_thresholds": {
+        "business_days": 2,
+        "business_hours": 16
+    },
+    "chart_colors": {
+        "description": "Color thresholds for bar charts",
+        "ticket_volume": {
+            "description": "Color scale based on ticket count per day",
+            "low": 2,
+            "medium": 4,
+            "colors": {
+                "low": "#22c55e",
+                "medium": "#eab308",
+                "high": "#ef4444"
+            }
+        },
+        "close_rate": {
+            "description": "Color scale based on days to close (1 day=very good, 2 days=good, 3-4 days=poor, 5+=very poor). Change Request tickets are excluded.",
+            "colors": {
+                "very_good": "#15803d",
+                "good": "#22c55e",
+                "poor": "#eab308",
+                "very_poor": "#ef4444"
+            }
+        },
+        "notes": "For close_rate: 1 day = very good (dark green), 2 days = good (green), 3-4 days = poor (yellow), 5+ days = very poor (red). Change Request category is excluded from close rate coloring."
+    },
     "thresholds": {
         "ticket_volume": {
             "low": 50,

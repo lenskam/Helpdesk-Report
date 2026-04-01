@@ -1,0 +1,123 @@
+{
+    "report_title": "Rapport Mensuel du Helpdesk IT",
+    "sections": {
+        "ticket_volumes": "Volumes de Tickets",
+        "ticket_volumes_by_category": "Volumes de Tickets par Catégorie",
+        "ticket_status": "Statut des Tickets",
+        "close_rate_trend": "Tendance du Taux de Résolution (1-5 Jours)",
+        "pending_status": "Statut des Tickets en Attente",
+        "open_tickets_overdue": "Tickets Ouverts > 2 Jours (Assigné)",
+        "outlier_analysis": "Analyse des Valeurs Aberrantes",
+        "outlier_tickets": "Tickets Aberrants",
+        "agent_performance": "Performance des Agents",
+        "client_management": "Gestion des Clients",
+        "kpi_summary": "Résumé des KPI",
+        "kpi_descriptions": "Descriptions des KPI"
+    },
+    "labels": {
+        "report_period": "Période du Rapport",
+        "month": "Mois",
+        "total_tickets": "Total des Tickets",
+        "open": "Ouvert",
+        "closed": "Fermé",
+        "status": "Statut",
+        "count": "Nombre",
+        "new_tickets": "Nouveaux Tickets",
+        "closed_tickets": "Tickets Fermés",
+        "total": "Total",
+        "category": "Catégorie",
+        "days_to_close": "Jours pour Fermer",
+        "close_rate": "Taux de Résolution (%)",
+        "less_than_2_days": "< 2 jours",
+        "between_2_5_days": "2 - 5 jours",
+        "more_than_5_days": "> 5 jours",
+        "percentage": "Pourcentage",
+        "ticket_number": "Ticket #",
+        "created_on": "Créé le",
+        "closed_on": "Fermé le",
+        "assigned_to": "Assigné à",
+        "client": "Client",
+        "hours_spent": "Heures Passées",
+        "reason": "Raison",
+        "metric": "Métrique",
+        "including_outliers": "Avec Aberrantes",
+        "excluding_outliers": "Sans Aberrantes",
+        "difference": "Différence",
+        "average_ticket_age": "Âge Moyen des Tickets (heures)",
+        "average_resolution_time": "Temps de Résolution Moyen (heures)",
+        "number_of_tickets": "Nombre de Tickets",
+        "agent": "Agent",
+        "tickets": "Tickets",
+        "hours": "Heures",
+        "closed": "Fermé",
+        "client_name": "Client",
+        "kpi": "KPI",
+        "value": "Valeur",
+        "kpi_category": "Catégorie",
+        "remark": "Remarque : Données basées sur l'Helpdesk Odoo ITS",
+        "generated_by": "Généré par",
+        "no_data_available": "Aucune donnée disponible",
+        "no_outlier_tickets": "Aucun ticket aberrant trouvé.",
+        "no_closed_tickets": "Aucun ticket fermé à analyser",
+        "no_valid_dates": "Aucun ticket avec des dates valides",
+        "no_assigned_tickets": "Aucun ticket assigné de plus de 2 jours",
+        "outlier_description": "Les tickets dépassant les seuils sont exclus des KPI fiables pour fournir des moyennes plus précises. Seuils : > 2 jours ouvrables OU > 16 heures ouvrables (8h/jour, Lun-Ven)",
+        "cumulative_close_rate": "Taux de Résolution par Durée (Jours Ouvrables)",
+        "ticket_distribution": "Distribution des Tickets par Catégorie",
+        "daily_ticket_volume": "Volume Quotidien de Tickets"
+    },
+    "kpis": {
+        "ticket_volume": {
+            "name": "Volume de Tickets",
+            "description": "Nombre total de tickets créés pendant la période de rapport"
+        },
+        "tickets_opened_vs_solved": {
+            "name": "Tickets Ouverts vs Résolus",
+            "description": "Différence entre les nouveaux tickets et les tickets résolus"
+        },
+        "ticket_distribution": {
+            "name": "Distribution des Tickets",
+            "description": "Pourcentage de tickets par catégorie"
+        },
+        "backlog": {
+            "name": "Arriéré",
+            "description": "Nombre de tickets non résolus"
+        },
+        "closed_rate": {
+            "name": "Taux de Fermeture",
+            "description": "Pourcentage de tickets qui ont été fermés"
+        },
+        "pending_rate": {
+            "name": "Taux en Attente",
+            "description": "Pourcentage de tickets encore ouverts"
+        },
+        "agent_utilization": {
+            "name": "Utilisation des Agents",
+            "description": "Total des heures travaillées par tous les agents par rapport aux heures disponibles"
+        },
+        "average_handle_time": {
+            "name": "Temps de Traitement Moyen",
+            "description": "Temps moyen passé sur chaque ticket résolu"
+        },
+        "top_agents_by_tickets": {
+            "name": "Meilleurs Agents par Tickets",
+            "description": "Agents avec le plus grand nombre de tickets traités"
+        },
+        "top_agents_by_time": {
+            "name": "Meilleurs Agents par Temps",
+            "description": "Agents avec le plus grand nombre d'heures passées"
+        },
+        "ticket_age": {
+            "name": "Âge Moyen des Tickets",
+            "description": "Temps moyen entre la création du ticket et sa fermeture"
+        },
+        "resolution_time": {
+            "name": "Temps de Résolution",
+            "description": "Temps moyen pour résoudre un ticket"
+        },
+        "days_open": {
+            "name": "Jours Ouverts",
+            "description": "Nombre moyen de jours où les tickets restent ouverts"
+        }
+    }
+}
